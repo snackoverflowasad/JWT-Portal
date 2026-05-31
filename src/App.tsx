@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { signup, verifyOtp, login, resendOtp } from './api/auth';
 import { fetchProfile } from './api/user';
 import type { User } from './types/api';
-import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from './api/client';
+import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, getStoredToken, setStoredToken, removeStoredToken } from './api/client';
 
 type ViewMode = 'signup' | 'otp' | 'login' | 'dashboard';
 
@@ -57,7 +57,7 @@ export default function App() {
   };
 
   const checkSession = async () => {
-    const token = localStorage.getItem(ACCESS_TOKEN_KEY);
+    const token = getStoredToken(ACCESS_TOKEN_KEY);
     if (token) {
       try {
         await loadProfile();
@@ -83,8 +83,8 @@ export default function App() {
   };
 
   const logout = () => {
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    removeStoredToken(ACCESS_TOKEN_KEY);
+    removeStoredToken(REFRESH_TOKEN_KEY);
     setUser(null);
     setView('login');
   };
@@ -120,8 +120,8 @@ export default function App() {
     try {
       const data = await verifyOtp({ email, otp: otpCode });
 
-      localStorage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
-      localStorage.setItem(REFRESH_TOKEN_KEY, data.refreshToken);
+      setStoredToken(ACCESS_TOKEN_KEY, data.accessToken);
+      setStoredToken(REFRESH_TOKEN_KEY, data.refreshToken);
       triggerAlert('Verification successful! Welcome onboard.');
       
       setUser({
@@ -147,8 +147,8 @@ export default function App() {
     try {
       const data = await login({ email, password });
 
-      localStorage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
-      localStorage.setItem(REFRESH_TOKEN_KEY, data.refreshToken);
+      setStoredToken(ACCESS_TOKEN_KEY, data.accessToken);
+      setStoredToken(REFRESH_TOKEN_KEY, data.refreshToken);
       triggerAlert('Logged in successfully!');
       
       await loadProfile();
