@@ -10,6 +10,8 @@ export default function App() {
   const [view, setView] = useState<ViewMode>('login');
   const [alert, setAlert] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   
+  const [showPassword, setShowPassword] = useState(false);
+  
   // Form values
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,6 +46,11 @@ export default function App() {
       window.removeEventListener('auth-logout', handleLogoutEvent);
     };
   }, []);
+
+  // Reset password visibility on view change
+  useEffect(() => {
+    setShowPassword(false);
+  }, [view]);
 
   const triggerAlert = (message: string, type: 'success' | 'error' = 'success') => {
     setAlert({ message, type });
@@ -235,13 +242,24 @@ export default function App() {
               </div>
               <div className="form-group">
                 <label>Password</label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
-                  required
-                />
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input
+                    style={{ flex: 1 }}
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="At least 6 characters"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ padding: '0 16px', border: '3px solid #000' }}
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? '👁️' : '🙈'}
+                  </button>
+                </div>
               </div>
               <button type="submit" className="btn btn-primary" disabled={loading}>
                 <span className="btn-text">Sign Up</span>
@@ -309,13 +327,24 @@ export default function App() {
               </div>
               <div className="form-group">
                 <label>Password</label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
-                  required
-                />
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input
+                    style={{ flex: 1 }}
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ padding: '0 16px', border: '3px solid #000' }}
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? '👁️' : '🙈'}
+                  </button>
+                </div>
               </div>
               <button type="submit" className="btn btn-primary" disabled={loading}>
                 <span className="btn-text">Log In</span>
